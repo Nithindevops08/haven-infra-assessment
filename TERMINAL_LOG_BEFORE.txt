@@ -1,0 +1,7 @@
+﻿kubectl : No resources found in haven namespace.
+At line:1 char:1
++ kubectl -n haven describe pod -l app=photo-api 2>&1 | Out-File -FileP ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (No resources found in haven namespace.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

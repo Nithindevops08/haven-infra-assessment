@@ -31,7 +31,60 @@ def check_plan(plan_path: str) -> int:
     Returns an exit code: 0 if every taggable resource being created/changed has a non-blank
     `landlord_account_id`, non-zero otherwise.
     """
-    raise NotImplementedError("Implement this.")
+    with open(plan_path, encoding="utf-8") as plan_file:
+        plan = json.load(plan_file)
+
+    if not isinstance(plan, dict):
+        raise ValueError(f"{plan_path}: plan must be a JSON object")
+
+    resource_changes = plan.get("resource_changes")
+    if not isinstance(resource_changes, list):
+        raise ValueError(f"{plan_path}: resource_changes must be a list")
+
+    missing_addresses = []
+    reported_addresses = set()
+
+    for index, resource in enumerate(resource_changes):
+        if not isinstance(resource, dict):
+            raise ValueError(f"{plan_path}: resource_changes[{index}] must be an object")
+
+        change = resource.get("change")
+        if not isinstance(change, dict):
+            raise ValueError(f"{plan_path}: resource_changes[{index}].change must be an object")
+
+        actions = change.get("actions")
+        if not isinstance(actions, list) or not all(
+            isinstance(action, str) for action in actions
+        ):
+            raise ValueError(f"{plan_path}: resource_changes[{index}].change.actions must be a list of strings")
+
+        if not any(action in ("create", "update") for action in actions):
+            continue
+
+        after = change.get("after")
+        if not isinstance(after, dict) or "tags" not in after:
+            continue
+
+        effective_tags = after["tags_all"] if "tags_all" in after else after["tags"]
+        billing_account_id = (
+            effective_tags.get("landlord_account_id")
+            if isinstance(effective_tags, dict)
+            else None
+        )
+        if isinstance(billing_account_id, str) and billing_account_id.strip():
+            continue
+
+        address = resource.get("address")
+        if not isinstance(address, str) or not address:
+            raise ValueError(f"{plan_path}: resource_changes[{index}].address must be a string")
+        if address not in reported_addresses:
+            missing_addresses.append(address)
+            reported_addresses.add(address)
+
+    for address in missing_addresses:
+        print(f"Missing non-blank landlord_account_id tag: {address}")
+
+    return 1 if missing_addresses else 0
 
 
 if __name__ == "__main__":
