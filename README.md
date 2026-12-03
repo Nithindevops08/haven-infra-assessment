@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Haven — Platform Infrastructure Assessment
 
 Haven is a multi-tenant real estate platform.
@@ -67,3 +68,6 @@ assignment's checks assume these are unchanged. Do B0 by changing `k8s/` only.
 ## Recording
 
 Recording link: <!-- paste your link here -->
+=======
+# haven-infra-assessment
+>>>>>>> 8f15939779fc0ae2391230993f65a3744086b7a3
